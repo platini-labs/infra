@@ -1,0 +1,34 @@
+services:
+
+  db:
+    image: postgres:16
+    container_name: platini-db
+    environment:
+      POSTGRES_DB: platini
+      POSTGRES_USER: platini
+      POSTGRES_PASSWORD: platini
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U platini -d platini"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  feast:
+    build:
+      context: ./feast
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./feast:/feast
+      - features-data:/features
+    working_dir: /feast
+    command: feast ui --host 0.0.0.0 --port 8888
+
+volumes:
+  db-data:
+  features-data:
+    name: platini-features
